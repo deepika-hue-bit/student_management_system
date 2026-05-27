@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="bg-gradient" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🎓</span>
+        <div>
+          <h1>SMS</h1>
+          <p>Student Management</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <button type="button" class="nav-item active" data-section="dashboard">
+          <span class="nav-icon">◉</span> Dashboard
+        </button>
+        <button type="button" class="nav-item" data-section="students">
+          <span class="nav-icon">☰</span> All Students
+        </button>
+        <button type="button" class="nav-item" data-section="search">
+          <span class="nav-icon">⌕</span> Search
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-primary btn-block" id="btnOpenAdd">
+          + Add Student
+        </button>
+      </div>
+    </aside>
+
+    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+
+    <main class="main">
+      <header class="topbar glass">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p class="subtitle">Manage records with live updates</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="sort-group glass">
+            <label for="sortSelect">Sort by</label>
+            <select id="sortSelect">
+              <option value="id">ID</option>
+              <option value="name">Name</option>
+              <option value="marks">Marks</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btnRefresh">↻ Refresh</button>
+        </div>
+      </header>
+
+      <!-- Dashboard -->
+      <section class="section active" id="section-dashboard">
+        <div class="cards">
+          <article class="card glass">
+            <p class="card-label">Total Students</p>
+            <p class="card-value" id="statTotal">0</p>
+          </article>
+          <article class="card glass">
+            <p class="card-label">Average Marks</p>
+            <p class="card-value" id="statAvgMarks">—</p>
+          </article>
+          <article class="card glass">
+            <p class="card-label">Highest Marks</p>
+            <p class="card-value" id="statTopMarks">—</p>
+          </article>
+        </div>
+        <div class="panel glass">
+          <h3>Quick actions</h3>
+          <div class="quick-actions">
+            <button type="button" class="btn btn-secondary" data-quick="add">Add Student</button>
+            <button type="button" class="btn btn-secondary" data-quick="view">View All</button>
+            <button type="button" class="btn btn-secondary" data-quick="search">Search</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Students table -->
+      <section class="section" id="section-students">
+        <div class="toolbar glass">
+          <input type="search" id="tableFilter" class="search-input" placeholder="Filter table by name or course..." />
+        </div>
+        <div class="table-wrap glass">
+          <div class="loading-overlay hidden" id="tableLoading">
+            <div class="spinner"></div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Age</th>
+                <th>Marks</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody">
+              <tr class="empty-row"><td colspan="6">No students yet. Add your first record.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Search -->
+      <section class="section" id="section-search">
+        <div class="panel glass search-panel">
+          <h3>Search by ID and Name</h3>
+          <p class="hint">Both ID and name must match (same as CLI option 3).</p>
+          <form id="searchForm" class="form-inline">
+            <div class="field">
+              <label for="searchId">Student ID</label>
+              <input type="number" id="searchId" required min="1" />
+            </div>
+            <div class="field">
+              <label for="searchName">Name</label>
+              <input type="text" id="searchName" required placeholder="Full name" />
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+          <div id="searchResult" class="search-result hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation"></div>
+  <div class="modal hidden" id="studentModal" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-content glass">
+      <header class="modal-header">
+        <h3 id="modalTitle">Add Student</h3>
+        <button type="button" class="btn-icon" id="modalClose" aria-label="Close">×</button>
+      </header>
+      <form id="studentForm">
+        <input type="hidden" id="formMode" value="add" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="formId">Student ID</label>
+            <input type="number" id="formId" required min="1" />
+          </div>
+          <div class="field">
+            <label for="formName">Name</label>
+            <input type="text" id="formName" required />
+          </div>
+          <div class="field">
+            <label for="formCourse">Course</label>
+            <input type="text" id="formCourse" required />
+          </div>
+          <div class="field">
+            <label for="formAge">Age</label>
+            <input type="number" id="formAge" required min="1" max="120" />
+          </div>
+          <div class="field full">
+            <label for="formMarks">Marks</label>
+            <input type="number" id="formMarks" required min="0" max="100" />
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmit">Save</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
